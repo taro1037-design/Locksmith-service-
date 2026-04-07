@@ -16,13 +16,21 @@ const http = require('http');
 const express = require('express');
 const config = require('./src/config');
 
+const path = require('path');
 const app = express();
 
 // Parse Twilio's URL-encoded webhook bodies
 app.use(express.urlencoded({ extended: false }));
 app.use(express.json());
 
-// ── Voice routes ──────────────────────────────────────────────────────────────
+// ── Browser test UI (static files) ───────────────────────────────────────────
+app.use(express.static(path.join(__dirname, 'public')));
+
+// ── Browser test API ──────────────────────────────────────────────────────────
+const apiRouter = require('./src/routes/api');
+app.use('/api', apiRouter);
+
+// ── Voice routes (Twilio webhooks) ────────────────────────────────────────────
 const voiceRouter = require('./src/routes/twilio');
 app.use('/voice', voiceRouter);
 
@@ -65,8 +73,10 @@ server.listen(config.port, () => {
   console.log(` ${config.businessName} — Voice Dispatcher`);
   console.log(`  Port    : ${config.port}`);
   console.log(`  Mode    : ${config.useStreaming ? 'Streaming (Deepgram + ElevenLabs)' : 'Gather (Twilio STT/TTS)'}`);
+  console.log(`  Test UI : http://localhost:${config.port}/`);
   if (config.publicUrl) {
     console.log(`  Public  : ${config.publicUrl}`);
+    console.log(`  Test UI : ${config.publicUrl}/`);
     console.log(`  Webhook : ${config.publicUrl}/voice/incoming`);
   }
   console.log('─────────────────────────────────────────────────');
