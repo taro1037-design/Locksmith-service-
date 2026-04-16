@@ -1,0 +1,320 @@
+[gd_scene load_steps=5 format=3 uid="uid://idlerpg_main_001"]
+
+[ext_resource type="Script" path="res://scripts/main.gd"    id="1_main"]
+[ext_resource type="Script" path="res://scripts/ui.gd"      id="2_ui"]
+[ext_resource type="Script" path="res://scripts/save.gd"    id="3_save"]
+[ext_resource type="Script" path="res://scripts/billing.gd" id="4_billing"]
+
+; ============================================================
+; SCENE TREE
+; Main (Node)
+;   ├── GameTimer
+;   ├── SaveSystem
+;   ├── BillingSystem
+;   └── CanvasLayer  [ui.gd]
+;       └── UI (Control — full screen)
+;           ├── Background (ColorRect)
+;           └── MainLayout (MarginContainer)
+;               └── ContentVBox (VBoxContainer)
+;                   ├── TopBar          — gold / gems / vip badge
+;                   ├── Separator1
+;                   ├── EnemySection    — name / hp bar / hp label
+;                   ├── Separator2
+;                   ├── StatsSection    — damage / speed
+;                   ├── Separator3
+;                   ├── UpgradeTitle
+;                   ├── UpgradeSection  — upgrade buttons
+;                   ├── Separator4
+;                   ├── ShopTitle
+;                   ├── ShopSection     — shop buttons
+;                   └── StatusLabel
+;           └── GemsShopPopup (Panel)  — hidden by default
+;               └── VBox
+;                   ├── PopupTitle
+;                   ├── Gems100Btn
+;                   ├── Gems500Btn
+;                   ├── Gems1200Btn
+;                   └── CloseBtn
+; ============================================================
+
+; ── ROOT ────────────────────────────────────────────────────
+[node name="Main" type="Node"]
+script = ExtResource("1_main")
+
+[node name="GameTimer" type="Timer" parent="."]
+wait_time = 0.1
+autostart = true
+
+[node name="SaveSystem" type="Node" parent="."]
+script = ExtResource("3_save")
+
+[node name="BillingSystem" type="Node" parent="."]
+script = ExtResource("4_billing")
+
+; ── CANVAS LAYER ────────────────────────────────────────────
+[node name="CanvasLayer" type="CanvasLayer" parent="."]
+script = ExtResource("2_ui")
+
+; ── FULL-SCREEN CONTROL ─────────────────────────────────────
+[node name="UI" type="Control" parent="CanvasLayer"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Background" type="ColorRect" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+color = Color(0.086, 0.086, 0.118, 1.0)
+
+; ── MARGIN CONTAINER (padding around edges) ─────────────────
+[node name="MainLayout" type="MarginContainer" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_top = 30
+theme_override_constants/margin_bottom = 20
+
+; ── MAIN VERTICAL LAYOUT ────────────────────────────────────
+[node name="ContentVBox" type="VBoxContainer" parent="CanvasLayer/UI/MainLayout"]
+layout_mode = 2
+theme_override_constants/separation = 14
+
+; ── TOP BAR (Gold / Gems / VIP) ─────────────────────────────
+[node name="TopBar" type="HBoxContainer" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 72)
+theme_override_constants/separation = 8
+
+[node name="GoldLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gold: 0"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1.0)
+
+[node name="GemsLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/TopBar"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "Gems: 0"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 28
+theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
+
+[node name="VIPBadge" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/TopBar"]
+layout_mode = 2
+visible = false
+text = "[VIP]"
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1.0)
+
+[node name="Separator1" type="HSeparator" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+
+; ── ENEMY SECTION ───────────────────────────────────────────
+[node name="EnemySection" type="VBoxContainer" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 175)
+theme_override_constants/separation = 8
+
+[node name="EnemyNameLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/EnemySection"]
+layout_mode = 2
+text = "Slime"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 44
+theme_override_colors/font_color = Color(1.0, 0.38, 0.38, 1.0)
+
+[node name="EnemyHPBar" type="ProgressBar" parent="CanvasLayer/UI/MainLayout/ContentVBox/EnemySection"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 38)
+max_value = 50.0
+value = 50.0
+show_percentage = false
+
+[node name="EnemyHPLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/EnemySection"]
+layout_mode = 2
+text = "50 / 50"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.8, 0.8, 0.8, 1.0)
+
+[node name="Separator2" type="HSeparator" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+
+; ── STATS ROW ───────────────────────────────────────────────
+[node name="StatsSection" type="HBoxContainer" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 52)
+
+[node name="DamageLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/StatsSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "DMG: 10"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(1.0, 0.6, 0.2, 1.0)
+
+[node name="SpeedLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox/StatsSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+text = "SPD: 1.00/s"
+horizontal_alignment = 1
+vertical_alignment = 1
+theme_override_font_sizes/font_size = 26
+theme_override_colors/font_color = Color(0.2, 0.9, 0.4, 1.0)
+
+[node name="Separator3" type="HSeparator" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+
+; ── UPGRADES ────────────────────────────────────────────────
+[node name="UpgradeTitle" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+text = "— UPGRADES —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65, 0.65, 0.65, 1.0)
+
+[node name="UpgradeSection" type="HBoxContainer" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="UpgradeDamageBtn" type="Button" parent="CanvasLayer/UI/MainLayout/ContentVBox/UpgradeSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 110)
+text = "Upgrade DMG\nCost: 50 Gold"
+theme_override_font_sizes/font_size = 22
+
+[node name="UpgradeSpeedBtn" type="Button" parent="CanvasLayer/UI/MainLayout/ContentVBox/UpgradeSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 110)
+text = "Upgrade SPD\nCost: 75 Gold"
+theme_override_font_sizes/font_size = 22
+
+[node name="Separator4" type="HSeparator" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+
+; ── SHOP ────────────────────────────────────────────────────
+[node name="ShopTitle" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+text = "— SHOP —"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 20
+theme_override_colors/font_color = Color(0.65, 0.65, 0.65, 1.0)
+
+[node name="ShopSection" type="HBoxContainer" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="BuyGemsBtn" type="Button" parent="CanvasLayer/UI/MainLayout/ContentVBox/ShopSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 110)
+text = "Buy Gems\n100 / 500 / 1200"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
+
+[node name="BuyVIPBtn" type="Button" parent="CanvasLayer/UI/MainLayout/ContentVBox/ShopSection"]
+layout_mode = 2
+size_flags_horizontal = 3
+custom_minimum_size = Vector2(0, 110)
+text = "Buy VIP\n+50% Gold/Speed"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(1.0, 0.843, 0.0, 1.0)
+
+; ── STATUS NOTIFICATION ─────────────────────────────────────
+[node name="StatusLabel" type="Label" parent="CanvasLayer/UI/MainLayout/ContentVBox"]
+layout_mode = 2
+visible = false
+text = ""
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 30
+theme_override_colors/font_color = Color(0.2, 1.0, 0.2, 1.0)
+
+; ── GEMS SHOP POPUP (centered, 500×420) ─────────────────────
+; Anchored to screen center via 0.5 anchors + symmetric offsets
+[node name="GemsShopPopup" type="Panel" parent="CanvasLayer/UI"]
+layout_mode = 1
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -250.0
+offset_top = -210.0
+offset_right = 250.0
+offset_bottom = 210.0
+visible = false
+
+[node name="VBox" type="VBoxContainer" parent="CanvasLayer/UI/GemsShopPopup"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+offset_left = 12.0
+offset_top = 12.0
+offset_right = -12.0
+offset_bottom = -12.0
+theme_override_constants/separation = 14
+
+[node name="PopupTitle" type="Label" parent="CanvasLayer/UI/GemsShopPopup/VBox"]
+layout_mode = 2
+text = "Buy Gems"
+horizontal_alignment = 1
+theme_override_font_sizes/font_size = 32
+theme_override_colors/font_color = Color(0.4, 0.8, 1.0, 1.0)
+
+[node name="Gems100Btn" type="Button" parent="CanvasLayer/UI/GemsShopPopup/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
+text = "100 Gems  —  $0.99"
+theme_override_font_sizes/font_size = 24
+
+[node name="Gems500Btn" type="Button" parent="CanvasLayer/UI/GemsShopPopup/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
+text = "500 Gems  —  $4.99"
+theme_override_font_sizes/font_size = 24
+
+[node name="Gems1200Btn" type="Button" parent="CanvasLayer/UI/GemsShopPopup/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 70)
+text = "1200 Gems  —  $9.99"
+theme_override_font_sizes/font_size = 24
+
+[node name="CloseBtn" type="Button" parent="CanvasLayer/UI/GemsShopPopup/VBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 60)
+text = "Close"
+theme_override_font_sizes/font_size = 22
+theme_override_colors/font_color = Color(0.8, 0.3, 0.3, 1.0)
+
+; ============================================================
+; SIGNAL CONNECTIONS
+; ============================================================
+
+[connection signal="timeout" from="GameTimer" to="." method="_on_game_timer_timeout"]
+
+[connection signal="pressed" from="CanvasLayer/UI/MainLayout/ContentVBox/UpgradeSection/UpgradeDamageBtn" to="CanvasLayer" method="_on_upgrade_damage_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/MainLayout/ContentVBox/UpgradeSection/UpgradeSpeedBtn"  to="CanvasLayer" method="_on_upgrade_speed_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/MainLayout/ContentVBox/ShopSection/BuyGemsBtn"          to="CanvasLayer" method="_on_buy_gems_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/MainLayout/ContentVBox/ShopSection/BuyVIPBtn"           to="CanvasLayer" method="_on_buy_vip_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/GemsShopPopup/VBox/Gems100Btn"                          to="CanvasLayer" method="_on_gems_100_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/GemsShopPopup/VBox/Gems500Btn"                          to="CanvasLayer" method="_on_gems_500_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/GemsShopPopup/VBox/Gems1200Btn"                         to="CanvasLayer" method="_on_gems_1200_pressed"]
+[connection signal="pressed" from="CanvasLayer/UI/GemsShopPopup/VBox/CloseBtn"                            to="CanvasLayer" method="_on_gems_shop_close_pressed"]
